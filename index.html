@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jirani Dating - Meet Nearby in Kenya</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .card { transition: transform 0.3s; }
+    .card.swipe-left { transform: translateX(-150%) rotate(-20deg); opacity: 0; }
+    .card.swipe-right { transform: translateX(150%) rotate(20deg); opacity: 0; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-pink-50 to-purple-100 min-h-screen">
+  <div class="max-w-md mx-auto p-4">
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-pink-600">Jirani <span class="text-purple-600">Dating</span></h1>
+      <div class="text-sm text-gray-600">
+        <i class="fas fa-map-marker-alt text-red-500"></i> <span id="location">Detecting...</span>
+      </div>
+    </header>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-xl p-3 mb-4 shadow flex gap-2 overflow-x-auto text-sm">
+      <select id="county" class="border rounded px-2 py-1">
+        <option value="all">All Counties</option>
+        <option>Nairobi</option>
+        <option>Mombasa</option>
+        <option>Kisumu</option>
+        <option>Kiambu</option>
+        <option>Nakuru</option>
+        <option>Eldoret</option>
+      </select>
+      <select class="border rounded px-2 py-1">
+        <option>Age 18-30</option>
+        <option>Age 25-40</option>
+      </select>
+      <button class="bg-pink-500 text-white px-3 py-1 rounded">Filters</button>
+    </div>
+
+    <!-- Card Stack -->
+    <div id="card-container" class="relative h-[520px]"></div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-center gap-8 mt-6">
+      <button onclick="swipe('left')" class="w-16 h-16 rounded-full bg-white shadow-lg flex items-center justify-center text-red-500 text-2xl hover:scale-110 transition">
+        <i class="fas fa-times"></i>
+      </button>
+      <button onclick="swipe('right')" class="w-16 h-16 rounded-full bg-pink-500 shadow-lg flex items-center justify-center text-white text-2xl hover:scale-110 transition">
+        <i class="fas fa-heart"></i>
+      </button>
+    </div>
+
+    <p class="text-center text-xs text-gray-500 mt-4">Prototype • Full version with real matching coming soon</p>
+  </div>
+
+  <script>
+    const profiles = [
+      { name: "Amina", age: 24, county: "Nairobi", bio: "Love chai, road trips to Diani, and good vibes. Looking for someone genuine.", interests: ["Travel", "Food", "Music"], photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400" },
+      { name: "Brian", age: 27, county: "Kiambu", bio: "Software guy, gym, and nyama choma weekends. Sheng speaker.", interests: ["Tech", "Fitness", "Food"], photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400" },
+      { name: "Faith", age: 23, county: "Mombasa", bio: "Coastal girl. Beach walks, biryani, and dancing. Church on Sundays.", interests: ["Beach", "Dance", "Faith"], photo: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400" },
+      { name: "Kevin", age: 29, county: "Kisumu", bio: "Lake side living. Fishing, football, and family. Looking for serious connection.", interests: ["Sports", "Outdoors", "Family"], photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400" },
+      { name: "Wanjiku", age: 26, county: "Nairobi", bio: "Creative, loves art and coffee in Westlands. Student mode sometimes.", interests: ["Art", "Coffee", "Photography"], photo: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400" }
+    ];
+
+    let currentIndex = 0;
+
+    function renderCard() {
+      const container = document.getElementById('card-container');
+      if (currentIndex >= profiles.length) {
+        container.innerHTML = `<div class="h-full flex items-center justify-center bg-white rounded-2xl shadow-xl text-center p-6"><div><h3 class="text-xl font-bold mb-2">No more profiles nearby</h3><p class="text-gray-500">Check back later or expand your distance!</p></div></div>`;
+        return;
+      }
+      const p = profiles[currentIndex];
+      container.innerHTML = `
+        <div id="card" class="card absolute inset-0 bg-white rounded-2xl shadow-2xl overflow-hidden">
+          <img src="${p.photo}" class="w-full h-72 object-cover" alt="${p.name}">
+          <div class="p-5">
+            <div class="flex justify-between items-start">
+              <h2 class="text-2xl font-bold">${p.name}, ${p.age}</h2>
+              <span class="bg-pink-100 text-pink-700 px-3 py-1 rounded-full text-sm">${p.county}</span>
+            </div>
+            <p class="text-gray-600 mt-2 text-sm">${p.bio}</p>
+            <div class="flex gap-2 mt-3 flex-wrap">
+              ${p.interests.map(i => `<span class="bg-purple-100 text-purple-700 px-2 py-1 rounded-full text-xs">${i}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function swipe(direction) {
+      const card = document.getElementById('card');
+      if (!card) return;
+      card.classList.add(direction === 'left' ? 'swipe-left' : 'swipe-right');
+      setTimeout(() => {
+        currentIndex++;
+        renderCard();
+      }, 300);
+    }
+
+    // Mock location
+    document.getElementById('location').textContent = 'Nairobi area';
+
+    // Request real location (optional)
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById('location').textContent = 'Nearby';
+        },
+        () => {}
+      );
+    }
+
+    document.getElementById('county').addEventListener('change', (e) => {
+      // Filter logic would go here in real app
+      alert('Filter by ' + e.target.value + ' (prototype)');
+    });
+
+    renderCard();
+  </script>
+</body>
+</html>
